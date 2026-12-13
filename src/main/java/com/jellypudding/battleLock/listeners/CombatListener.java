@@ -55,7 +55,8 @@ public class CombatListener implements Listener {
         }
 
         // If it's PvP combat tag both players
-        if (attacker != null && !attacker.equals(victim)) {
+        if (attacker != null && !attacker.equals(victim)
+                && !combatManager.isExempt(attacker) && !combatManager.isExempt(victim)) {
             combatManager.tagPlayer(victim);
             combatManager.tagPlayer(attacker);
         }

@@ -19,6 +19,9 @@ allowed-commands:
   - "chat"
   - "c"
 
+# Whether fights involving a player in creative mode are ignored
+exempt-creative: true
+
 # Messages
 messages:
   combat-started: "&cYou are now in combat. Do not log out or you will be punished."

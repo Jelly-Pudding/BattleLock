@@ -3,6 +3,7 @@ package com.jellypudding.battleLock.managers;
 import com.jellypudding.battleLock.BattleLock;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 
 import java.util.HashMap;
@@ -14,11 +15,18 @@ public class CombatManager {
     private final BattleLock plugin;
     private final Map<UUID, Long> taggedPlayers;
     private final int combatTagDuration;
+    private final boolean exemptCreative;
 
     public CombatManager(BattleLock plugin) {
         this.plugin = plugin;
         this.taggedPlayers = new HashMap<>();
         this.combatTagDuration = plugin.getConfig().getInt("combat-tag-duration", 15) * 1000; // Convert to milliseconds
+        this.exemptCreative = plugin.getConfig().getBoolean("exempt-creative", true);
+    }
+
+    public boolean isExempt(Player player) {
+        return player.hasPermission("battlelock.bypass")
+                || (exemptCreative && player.getGameMode() == GameMode.CREATIVE);
     }
 
     /**

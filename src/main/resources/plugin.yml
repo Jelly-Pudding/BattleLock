@@ -1,8 +1,12 @@
 name: BattleLock
 version: '${version}'
 main: com.jellypudding.battleLock.BattleLock
-api-version: '26.3'
+api-version: '26.4'
 description: "Prevents commands during PVP and punishes combat logging"
 author: AlphaAlex115
 website: www.minecraftoffline.net
 softdepend: [DiscordRelay]
+permissions:
+  battlelock.bypass:
+    description: Fights involving this player are ignored
+    default: false
