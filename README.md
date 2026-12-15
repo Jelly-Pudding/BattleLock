@@ -10,7 +10,7 @@ The plugin works by "tagging" players engaged in pvp combat. Tagged players cann
 - Combat tags automatically expire after a configurable duration.
 - NPCs hold the player's inventory and drop items if killed.
 - Clear player messaging with combat timers.
-- Works with direct attacks and projectiles (arrows, etc.).
+- Works with melee and projectiles as well as end crystals and TNT lit by a player.
 - Combat loggers will lose their items no matter when they return (including after server restarts).
 
 ## Installation
@@ -37,6 +37,8 @@ allowed-commands:
   - "r"
   - "w"
   - "me"
+  - "chat"
+  - "c"
 
 # Whether fights involving a player in creative mode are ignored
 exempt-creative: true
@@ -58,6 +60,7 @@ exempt-creative: true
 
 ## Some Notes
 - Only player-vs-player combat triggers tagging (mobs attacking players doesn't count).
+- Beds and respawn anchors do not tag. The game does not record who set them off.
 - A fight is ignored when either player has `battlelock.bypass` or is in creative mode with `exempt-creative` on.
 - If a player dies during combat, they are automatically untagged.
 - The NPC will automatically despawn after the configured time if no one kills it.

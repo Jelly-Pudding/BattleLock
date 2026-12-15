@@ -5,13 +5,12 @@ import com.jellypudding.battleLock.managers.CombatManager;
 import com.jellypudding.battleLock.managers.CombatLogManager;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
-import org.bukkit.projectiles.ProjectileSource;
+import org.bukkit.event.world.EntitiesLoadEvent;
 
 public class CombatListener implements Listener {
 
@@ -25,21 +24,8 @@ public class CombatListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
-        // Get the attacker
-        Entity damager = event.getDamager();
-        Player attacker = null;
-
-        // Direct player attack
-        if (damager instanceof Player) {
-            attacker = (Player) damager;
-        }
-        // Projectile attack (arrows etc.)
-        else if (damager instanceof Projectile) {
-            ProjectileSource source = ((Projectile) damager).getShooter();
-            if (source instanceof Player) {
-                attacker = (Player) source;
-            }
-        }
+        // Also the player behind an arrow or a crystal or lit TNT.
+        Player attacker = event.getDamageSource().getCausingEntity() instanceof Player player ? player : null;
 
         if (!(event.getEntity() instanceof Player victim)) {
             // Check if the damaged entity is a combat log NPC.
@@ -59,6 +45,16 @@ public class CombatListener implements Listener {
                 && !combatManager.isExempt(attacker) && !combatManager.isExempt(victim)) {
             combatManager.tagPlayer(victim);
             combatManager.tagPlayer(attacker);
+        }
+    }
+
+    @EventHandler
+    public void onEntitiesLoad(EntitiesLoadEvent event) {
+        CombatLogManager combatLogManager = plugin.getCombatLogManager();
+        for (Entity entity : event.getEntities()) {
+            if (combatLogManager.isLeftover(entity)) {
+                entity.remove();
+            }
         }
     }
 

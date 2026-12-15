@@ -4,6 +4,7 @@ import com.jellypudding.battleLock.BattleLock;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Villager;
@@ -19,6 +20,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
 
 public class CombatLogManager {
 
@@ -82,6 +84,8 @@ public class CombatLogManager {
         npc.setAI(false);
         npc.setInvulnerable(false);
         npc.setSilent(true);
+        // Saved with its chunk it would come back under a new id that nobody tracks.
+        npc.setPersistent(false);
         npc.setHealth(Math.min(player.getHealth(), 20.0));
         npc.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, Integer.MAX_VALUE, 10, false, false));
         npc.getPersistentDataContainer().set(combatLogKey, PersistentDataType.STRING, playerId.toString());
@@ -159,11 +163,16 @@ public class CombatLogManager {
                     message = playerName + "'s combat log NPC died. They have lost their items.";
                     color = Color.ORANGE;
                 }
-                com.jellypudding.discordRelay.DiscordRelayAPI.sendFormattedMessage(
-                    "Combat Log Kill",
-                    message,
-                    color
-                );
+                // A failure here must not skip the cleanup below. The player would get the dropped items back.
+                try {
+                    com.jellypudding.discordRelay.DiscordRelayAPI.sendFormattedMessage(
+                        "Combat Log Kill",
+                        message,
+                        color
+                    );
+                } catch (Exception e) {
+                    plugin.getLogger().log(Level.WARNING, "Failed to send combat log kill Discord notification.", e);
+                }
             }
         }
 
@@ -295,6 +304,12 @@ public class CombatLogManager {
      */
     public boolean isCombatLogNPC(int entityId) {
         return entityPlayerMap.containsKey(entityId);
+    }
+
+    // A villager that carries the mark and is not tracked was saved by an older version of the plugin.
+    public boolean isLeftover(Entity entity) {
+        return entity.getPersistentDataContainer().has(combatLogKey, PersistentDataType.STRING)
+                && !entityPlayerMap.containsKey(entity.getEntityId());
     }
 
     /**

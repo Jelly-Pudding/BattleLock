@@ -3,6 +3,7 @@ package com.jellypudding.battleLock.managers;
 import com.jellypudding.battleLock.BattleLock;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 
@@ -11,6 +12,9 @@ import java.util.Map;
 import java.util.UUID;
 
 public class CombatManager {
+
+    private static final Component COMBAT_ENDED =
+            Component.text("You are no longer in combat. You may now log out safely.", NamedTextColor.GREEN);
 
     private final BattleLock plugin;
     private final Map<UUID, Long> taggedPlayers;
@@ -22,6 +26,21 @@ public class CombatManager {
         this.taggedPlayers = new HashMap<>();
         this.combatTagDuration = plugin.getConfig().getInt("combat-tag-duration", 15) * 1000; // Convert to milliseconds
         this.exemptCreative = plugin.getConfig().getBoolean("exempt-creative", true);
+        Bukkit.getScheduler().runTaskTimer(plugin, this::endExpiredTags, 20L, 20L);
+    }
+
+    private void endExpiredTags() {
+        long now = System.currentTimeMillis();
+        taggedPlayers.entrySet().removeIf(tag -> {
+            if (now <= tag.getValue()) {
+                return false;
+            }
+            Player player = Bukkit.getPlayer(tag.getKey());
+            if (player != null) {
+                player.sendMessage(COMBAT_ENDED);
+            }
+            return true;
+        });
     }
 
     public boolean isExempt(Player player) {
@@ -51,11 +70,8 @@ public class CombatManager {
      * @param player The player to untag
      */
     public void untagPlayer(Player player) {
-        UUID playerId = player.getUniqueId();
-
-        if (taggedPlayers.containsKey(playerId)) {
-            taggedPlayers.remove(playerId);
-            player.sendMessage(Component.text("You are no longer in combat. You may now log out safely.", NamedTextColor.GREEN));
+        if (taggedPlayers.remove(player.getUniqueId()) != null) {
+            player.sendMessage(COMBAT_ENDED);
         }
     }
 
@@ -66,21 +82,8 @@ public class CombatManager {
      * @return True if the player is in combat, false otherwise
      */
     public boolean isPlayerTagged(Player player) {
-        UUID playerId = player.getUniqueId();
-
-        if (!taggedPlayers.containsKey(playerId)) {
-            return false;
-        }
-
-        long expireTime = taggedPlayers.get(playerId);
-
-        if (System.currentTimeMillis() > expireTime) {
-            taggedPlayers.remove(playerId);
-            player.sendMessage(Component.text("You are no longer in combat. You may now log out safely.", NamedTextColor.GREEN));
-            return false;
-        }
-
-        return true;
+        Long expireTime = taggedPlayers.get(player.getUniqueId());
+        return expireTime != null && System.currentTimeMillis() <= expireTime;
     }
 
     /**
@@ -90,20 +93,7 @@ public class CombatManager {
      * @return The time in seconds until the tag expires, or 0 if not tagged
      */
     public int getTimeUntilTagExpires(Player player) {
-        UUID playerId = player.getUniqueId();
-
-        if (!taggedPlayers.containsKey(playerId)) {
-            return 0;
-        }
-
-        long expireTime = taggedPlayers.get(playerId);
-        long currentTime = System.currentTimeMillis();
-
-        if (currentTime > expireTime) {
-            taggedPlayers.remove(playerId);
-            return 0;
-        }
-
-        return (int) ((expireTime - currentTime) / 1000);
+        Long expireTime = taggedPlayers.get(player.getUniqueId());
+        return expireTime == null ? 0 : (int) Math.max(0, (expireTime - System.currentTimeMillis()) / 1000);
     }
 }

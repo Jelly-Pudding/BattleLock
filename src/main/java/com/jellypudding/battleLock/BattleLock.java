@@ -6,6 +6,8 @@ import com.jellypudding.battleLock.listeners.PlayerListener;
 import com.jellypudding.battleLock.managers.CombatManager;
 import com.jellypudding.battleLock.managers.CombatLogManager;
 import com.jellypudding.battleLock.managers.DataManager;
+import org.bukkit.World;
+import org.bukkit.entity.Villager;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class BattleLock extends JavaPlugin {
@@ -26,6 +28,15 @@ public final class BattleLock extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new CombatListener(this, combatManager), this);
         getServer().getPluginManager().registerEvents(new CommandListener(this, combatManager), this);
         getServer().getPluginManager().registerEvents(new PlayerListener(this, combatManager, combatLogManager), this);
+
+        // The listener only hears of chunks that load from here on.
+        for (World world : getServer().getWorlds()) {
+            for (Villager villager : world.getEntitiesByClass(Villager.class)) {
+                if (combatLogManager.isLeftover(villager)) {
+                    villager.remove();
+                }
+            }
+        }
 
         // Check for DiscordRelay integration
         if (getServer().getPluginManager().isPluginEnabled("DiscordRelay")) {
