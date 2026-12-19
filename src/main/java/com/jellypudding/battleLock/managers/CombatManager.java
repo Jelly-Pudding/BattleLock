@@ -79,7 +79,7 @@ public class CombatManager {
      * Check if a player is tagged as being in combat
      *
      * @param player The player to check
-     * @return True if the player is in combat, false otherwise
+     * @return True if the player is in combat
      */
     public boolean isPlayerTagged(Player player) {
         Long expireTime = taggedPlayers.get(player.getUniqueId());
@@ -90,7 +90,7 @@ public class CombatManager {
      * Get the time in seconds until a player's combat tag expires
      *
      * @param player The player to check
-     * @return The time in seconds until the tag expires, or 0 if not tagged
+     * @return The time in seconds until the tag expires. 0 if not tagged
      */
     public int getTimeUntilTagExpires(Player player) {
         Long expireTime = taggedPlayers.get(player.getUniqueId());

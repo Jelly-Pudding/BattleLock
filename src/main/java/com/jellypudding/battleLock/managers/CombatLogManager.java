@@ -123,9 +123,9 @@ public class CombatLogManager {
 
         int entityId = combatLogNPCs.get(playerId);
 
-        // Handle punishment FIRST (before entity cleanup) so it works for both live and dead entities
+        // Punishment comes before entity cleanup and works for live and dead entities alike.
         if (died && playerInventories.containsKey(playerId)) {
-            // Get drop location (prefer live entity, fallback to stored location)
+            // The live entity is where the drops go. The stored location is the fallback.
             Location dropLocation = null;
             for (org.bukkit.entity.Entity entity : Bukkit.getWorlds().stream()
                     .flatMap(world -> world.getEntities().stream())
@@ -210,13 +210,13 @@ public class CombatLogManager {
             removeCombatLogNPC(playerId, false, null);
 
             if (wasKilled) {
-                // NPC was killed, ensure inventory is cleared and remove combat tag.
+                // The NPC was killed. Clear the inventory and remove the combat tag.
                 player.getInventory().clear();
                 combatManager.untagPlayer(player);
                 player.sendMessage(Component.text("Your combat log NPC was killed whilst you were offline. You have lost your items.", NamedTextColor.RED));
                 plugin.getLogger().info(player.getName() + " lost items due to a killed combat log NPC.");
             } else {
-                // NPC survived, return inventory only if we have it stored.
+                // The NPC survived. Return the inventory if it was stored.
                 if (storedInventory != null) {
                     player.getInventory().clear(); // Clear first to prevent any potential duplication.
                     player.getInventory().setContents(storedInventory);
@@ -234,7 +234,7 @@ public class CombatLogManager {
 
         // Check for punishment record from previous server session
         if (dataManager.wasNpcKilled(playerId)) {
-            // NPC was killed in a previous session, clear their inventory
+            // The NPC was killed in a previous session. Clear their inventory.
             player.getInventory().clear();
             combatManager.untagPlayer(player);
             player.sendMessage(Component.text("Your combat log NPC was killed while you were offline. You have lost your items.", NamedTextColor.RED));
@@ -290,7 +290,7 @@ public class CombatLogManager {
      * Check if there's a combat log NPC for a player
      *
      * @param playerId The UUID of the player to check
-     * @return True if a combat log NPC exists, false otherwise
+     * @return True if a combat log NPC exists
      */
     public boolean hasCombatLogNPC(UUID playerId) {
         return combatLogNPCs.containsKey(playerId);
@@ -300,7 +300,7 @@ public class CombatLogManager {
      * Check if an entity is a combat log NPC
      *
      * @param entityId The entity ID to check
-     * @return True if it's a combat log NPC, false otherwise
+     * @return True if it's a combat log NPC
      */
     public boolean isCombatLogNPC(int entityId) {
         return entityPlayerMap.containsKey(entityId);

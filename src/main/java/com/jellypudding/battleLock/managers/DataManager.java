@@ -45,7 +45,7 @@ public class DataManager {
      * Check if a player's NPC was killed
      *
      * @param playerUuid The UUID of the player to check
-     * @return True if the player's NPC was killed, false otherwise
+     * @return True if the player's NPC was killed
      */
     public boolean wasNpcKilled(UUID playerUuid) {
         // Check file directly
